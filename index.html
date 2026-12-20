@@ -307,8 +307,11 @@ h1{font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:25px;letter-s
 .diary-day ul{list-style:none;margin:0;padding:0}
 .diary-sub{font-size:12.5px;font-weight:800;color:var(--ink);opacity:.55;margin:10px 0 4px;letter-spacing:.04em}
 .diary-sub:first-of-type,.diary-day h3 + .diary-sub{margin-top:0}
-.diary-day li{position:relative;padding-left:17px;font-size:15px;line-height:1.6;color:var(--ink);word-break:keep-all}
-.diary-day li::before{content:'';position:absolute;left:3px;top:.7em;width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.diary-day li{display:flex;gap:9px;align-items:flex-start;font-size:15px;line-height:1.55;color:var(--ink);word-break:keep-all;padding:2px 0}
+.diary-day .box{flex:0 0 19px;width:19px;height:19px;margin-top:1px;border-radius:4px;border:2px solid var(--ink-mute);
+  display:flex;align-items:center;justify-content:center;font-size:13px;line-height:1;font-weight:900;color:#fff;background:transparent}
+.diary-day .is-done .box{background:var(--accent);border-color:var(--accent)}
+.diary-day .t{flex:1 1 auto}
 .send-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:0 20px;border-radius:14px;
   background:linear-gradient(135deg,#E85D8E 0%,#E9A25E 100%);color:#fff;font-weight:800;font-size:15px;text-decoration:none;
   box-shadow:0 6px 14px rgba(226,130,120,.35);transition:transform .12s;border:0}
@@ -2754,14 +2757,16 @@ var DIARY_DEFAULT = [
   if(!days.length){ empty.style.display=''; return; }
   empty.style.display='none';
   function esc(t){ return String(t).replace(/[&<>]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]; }); }
-  function group(title, arr){
+  function group(title, arr, done){
     if(!arr || !arr.length) return '';
-    return '<p class="diary-sub">'+title+'</p><ul>'+arr.map(function(it){ return '<li>'+esc(it)+'</li>'; }).join('')+'</ul>';
+    return '<p class="diary-sub">'+title+'</p><ul class="'+(done?'is-done':'is-todo')+'">'
+      + arr.map(function(it){ return '<li><span class="box" aria-hidden="true">'+(done?'\u2713':'')+'</span><span class="t">'+esc(it)+'</span></li>'; }).join('')
+      + '</ul>';
   }
   box.innerHTML = days.map(function(d){
     return '<div class="diary-day"><h3>'+esc(d.label || d.date)+'</h3>'
-      + group('한 일', d.done)
-      + group('할 일', d.todo)
+      + group('한 일', d.done, true)
+      + group('할 일', d.todo, false)
       + '</div>';
   }).join('');
 })();
