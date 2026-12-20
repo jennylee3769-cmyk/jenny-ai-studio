@@ -296,11 +296,19 @@ h1{font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:25px;letter-s
 .card{background:var(--card);border:1.5px solid var(--card-line);border-radius:22px;padding:14px 14px 14px;box-shadow:var(--shadow-sm)}
 .side-col{display:flex;flex-direction:column;gap:14px;margin-top:14px}
 .hint{font-size:12.5px;color:var(--ink-mute);margin:0 0 8px}
-textarea#memoInput{width:100%;resize:none;border:1.5px solid var(--card-line);background:var(--sunk);color:var(--ink);border-radius:14px;
-  padding:10px 12px;font:inherit;font-size:15px;line-height:1.45;outline:none;display:block;min-height:64px}
-textarea#memoInput:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
-textarea#memoInput::placeholder{color:var(--ink-mute)}
 .memo-actions{display:flex;justify-content:flex-end;margin-top:9px}
+.talk-btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:14px 18px;border-radius:16px;
+  background:var(--accent);color:#fff;font-weight:800;font-size:17px;text-decoration:none;box-shadow:0 6px 16px var(--accent-soft)}
+.talk-btn:active{transform:scale(.985)}
+.talk-ico{font-size:22px;line-height:1}
+.diary-day{margin:0 0 14px}
+.diary-day:last-child{margin-bottom:0}
+.diary-day h3{font-size:15px;font-weight:800;margin:0 0 7px;color:var(--ink);letter-spacing:-.01em}
+.diary-day ul{list-style:none;margin:0;padding:0}
+.diary-sub{font-size:12.5px;font-weight:800;color:var(--ink);opacity:.55;margin:10px 0 4px;letter-spacing:.04em}
+.diary-sub:first-of-type,.diary-day h3 + .diary-sub{margin-top:0}
+.diary-day li{position:relative;padding-left:17px;font-size:15px;line-height:1.6;color:var(--ink);word-break:keep-all}
+.diary-day li::before{content:'';position:absolute;left:3px;top:.7em;width:6px;height:6px;border-radius:50%;background:var(--accent)}
 .send-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:0 20px;border-radius:14px;
   background:linear-gradient(135deg,#E85D8E 0%,#E9A25E 100%);color:#fff;font-weight:800;font-size:15px;text-decoration:none;
   box-shadow:0 6px 14px rgba(226,130,120,.35);transition:transform .12s;border:0}
@@ -1007,12 +1015,15 @@ textarea#memoInput::placeholder{color:var(--ink-mute)}
 
     <section class="side-col">
       <section class="card" aria-labelledby="memoTitle">
-        <div class="sec-head"><h2 id="memoTitle">사무실 메모 · 직접 지시</h2></div>
-        <p class="hint">여기에 적어 두고 보내면 제니에게 바로 전달돼요.</p>
-        <textarea id="memoInput" rows="2" maxlength="200" placeholder="예) 베일리 — 100일 여행영어 31일차 쇼츠 홍보 글 오늘 올려줘" aria-label="사무실 메모"></textarea>
-        <div class="memo-actions">
-          <a class="send-btn" id="memoSend" href="prompt:제니AI 스튜디오의 할 일을 처리해 줘">제니에게 전달 →</a>
-        </div>
+        <div class="sec-head"><h2 id="memoTitle">말로 일 맡기기</h2></div>
+        <p class="hint">버튼을 누르고 말로 하시면 제니에게 바로 전달돼요.</p>
+        <a class="talk-btn" id="memoSend" href="prompt:제니AI 스튜디오의 할 일을 처리해 줘"><span class="talk-ico" aria-hidden="true">🎙</span><span>제니에게 말로 전달하기</span></a>
+      </section>
+
+      <section class="card" aria-labelledby="diaryTitle">
+        <div class="sec-head"><h2 id="diaryTitle">하루 일지</h2></div>
+        <div id="diaryBox"></div>
+        <p class="empty" id="diaryEmpty">아직 일지가 없어요.</p>
       </section>
 
       <section class="card" aria-labelledby="logTitle">
@@ -1135,7 +1146,7 @@ textarea#memoInput::placeholder{color:var(--ink-mute)}
 
   /* 상태별 기본 말풍선 문구 */
   var STATUS_SPEECH = {
-    working: ['자료 찾는 중', '타이핑 중'],
+    working: ['책 만드는 중', '영상 만드는 중', '자료 찾는 중'],
     meeting: ['회의 중'],
     resting: ['잠깐 쉬는 중'],
     idle: ['커피 한 잔', '잠깐 쉬는 중']
@@ -2056,11 +2067,10 @@ var STAFF = [
     line:'전체 방향 결정 · 최종 컨펌을 맡아요.',
     img:'assets/jenny.jpg',
     status:'work',
-    task:'《피클 활용 100가지》 표지 시안 최종 컨펌 준비 중',
+    task:'오늘 만들 책과 영상 방향 정하고 마지막 확인하는 중',
     todos:[
-      '신규 쇼츠 2편 공개 전 최종 컨펌',
-      '《피클 활용 100가지》 표지 시안 고르기',
-      '내일 강의 자료 한 번 더 훑어보기'
+      '오늘 만들 책·영상 목록 정하기',
+      '만들어 온 것 눈으로 확인하고 오케이 하기'
     ],
     replies:['최종 결정은 제가 할게요!','좋아요, 이 방향으로 가요.','확인했어요. 고마워요!']
   },
@@ -2070,11 +2080,10 @@ var STAFF = [
     line:'팀 일정과 보고를 총괄하고 제니를 가장 가까이에서 도와요.',
     img:'assets/sua.jpg',
     status:'work',
-    task:'오늘 팀 보고와 일정 정리해 제니에게 올리는 중',
+    task:'책과 영상 진행 상황 챙기고 제니에게 보고하는 중',
     todos:[
-      '이번 주 팀별 진행 상황 취합',
-      '오늘 일정·연락 스케줄 정리',
-      '제니 보고용 요약 카드 만들기'
+      '책·영상 어디까지 됐는지 확인하기',
+      '막힌 것 있으면 먼저 풀어 주기'
     ],
     replies:['보고는 제가 정리할게요!','일정 바로 잡아 둘게요.','확인해서 공유드릴게요.']
   },
@@ -2084,12 +2093,10 @@ var STAFF = [
     line:'전자책·특강 홍보와 콘텐츠 기획을 맡아요.',
     img:'assets/yuna.jpg',
     status:'work',
-    task:'크몽·교보문고 전자책 홍보 글과 당근 특강 모집 글 쓰는 중',
+    task:'책과 영상 홍보 글 쓰는 중',
     todos:[
-      '크몽·교보문고 전자책 홍보 글 올리기',
-      '인스타 릴스 2편 기획 · 예약 발행',
-      '티스토리·블로그 유입 글 1편 발행',
-      '당근마켓 AI 특강 수강생 모집 글'
+      '완성된 책·영상 홍보 글 쓰기',
+      '인스타·블로그에 올리기'
     ],
     replies:['홍보는 제가 책임질게요!','매출로 이어지게 써 볼게요 🔥','좋아요! 바로 홍보 글에 반영할게요.']
   },
@@ -2099,12 +2106,11 @@ var STAFF = [
     line:'쇼츠·모션그래픽·상세페이지 디자인을 맡아요.',
     img:'assets/seoyeon.jpg',
     status:'work',
-    task:'쇼츠 썸네일과 상세페이지 메인 컷 다듬는 중',
+    task:'영상 만들고 썸네일 붙이는 중',
     todos:[
-      '쇼츠 썸네일 3종 제작',
-      '상품 상세페이지 메인 컷 3안',
-      '《피클 활용 100가지》 표지 확정본 반영',
-      '카드뉴스 5장 템플릿 제작'
+      '쇼츠 영상 편집하기',
+      '제목·자막 넣기',
+      '썸네일 만들기'
     ],
     replies:['색감 한 번 더 볼게요 🎨','디자인은 맡겨 주세요!','좋아요, 바로 작업 들어갈게요.']
   },
@@ -2114,11 +2120,11 @@ var STAFF = [
     line:'전자책·교재 편집과 쇼츠·영상 제작을 함께 맡아요.',
     img:'assets/doyun.jpg',
     status:'work',
-    task:'《피클 활용 100가지》 150쪽 초고 감수하고 쇼츠 컷 편집 중',
+    task:'영상 만들고, 책 1~50번도 맡아서 만드는 중',
     todos:[
-      '《피클 활용 100가지》 3장 교정',
-      '교재 PDF 판형·글씨 크기 확인',
-      '쇼츠 2편 컷 편집·자막 검수'
+      '영상 만들기',
+      '책 1~50번 원고 쓰기',
+      '책 그림·화면 넣기'
     ],
     replies:['원고와 영상 같이 챙길게요 🎬','한 줄 한 줄 꼼꼼히 볼게요 📖','좋은 결과물 나올 것 같아요.']
   },
@@ -2128,11 +2134,11 @@ var STAFF = [
     line:'블로그·인스타 홍보 글과 랜딩 페이지 제작을 맡아요.',
     img:'assets/junho.jpg',
     status:'work',
-    task:'신규 홍보 랜딩 페이지 구성과 배너 시안 작업 중',
+    task:'책 51~100번 만들고 홍보 페이지 만드는 중',
     todos:[
-      '홍보 랜딩 페이지 문구·이미지 배치',
-      '인스타·블로그 배너 2종 제작',
-      '웹 페이지 모바일 화면 점검'
+      '책 51~100번 원고 쓰기',
+      '책 그림·화면 넣기',
+      '홍보 페이지 만들기'
     ],
     replies:['홍보 페이지는 제가 만들게요 🌐','문구랑 배너 같이 준비할게요!','네, 바로 웹에 반영해 볼게요.']
   }
@@ -2727,17 +2733,37 @@ $('themeBtn').addEventListener('click', function(){
   toast(nxt === 'night' ? '밤 모드로 바꿨어요 🌙 (직접 선택)' : '낮 모드로 바꿨어요 ☀️ (직접 선택)');
 });
 
-/* ---------- memo ---------- */
-var memoInput = $('memoInput'), memoSend = $('memoSend');
-function updateMemoLink(){
-  var t = memoInput.value.trim();
-  memoSend.href = 'prompt:' + (t ? ('제니AI 스튜디오 할 일: ' + t) : '제니AI 스튜디오의 할 일을 처리해 줘');
-}
-memoInput.addEventListener('input', function(){ SS.set('draft:memo', memoInput.value); updateMemoLink(); });
-(function initMemo(){
-  var d = SS.get('draft:memo');
-  if(d){ memoInput.value = d; }
-  updateMemoLink();
+/* ---------- 말로 일 맡기기 (타이핑 없음) ---------- */
+
+/* ---------- 하루 일지 (diary:YYYY-MM-DD · 한 일 / 할 일) ---------- */
+var DIARY_DEFAULT = [
+  {"date":"2026-12-20","label":"12월 20일 (일)",
+   "done":["3조 오프닝 구호 영상 만들기","유튜브에 영상 올림 (일부 공개)","자막 위로 올린 새 버전 영상 만들어 올림","AI 스튜디오 가이드 김미화·김영민·이연희·황미정 님께 보냄","영어 회화 전화 주말은 쉬기로 정리","사무실 화면 업무 내용 실제대로 고침"],
+   "todo":["티스토리 원고 밀린 것 발행하기","《피클 활용 백과 100》 마무리","12월 29일 특강 홍보 올리기","인스타 여행영어 다음 편 준비"]}
+];
+(function renderDiary(){
+  var box = $('diaryBox'), empty = $('diaryEmpty');
+  if(!box) return;
+  var byDate = {};
+  (typeof DIARY_DEFAULT !== 'undefined' ? DIARY_DEFAULT : []).forEach(function(v){ if(v && v.date) byDate[v.date] = v; });
+  LS.keys('diary:').forEach(function(k){
+    try{ var v = JSON.parse(LS.get(k)); if(v && v.date) byDate[v.date] = v; }catch(e){}
+  });
+  var days = Object.keys(byDate).map(function(d){ return byDate[d]; });
+  days.sort(function(a,b){ return a.date < b.date ? 1 : (a.date > b.date ? -1 : 0); });
+  if(!days.length){ empty.style.display=''; return; }
+  empty.style.display='none';
+  function esc(t){ return String(t).replace(/[&<>]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]; }); }
+  function group(title, arr){
+    if(!arr || !arr.length) return '';
+    return '<p class="diary-sub">'+title+'</p><ul>'+arr.map(function(it){ return '<li>'+esc(it)+'</li>'; }).join('')+'</ul>';
+  }
+  box.innerHTML = days.map(function(d){
+    return '<div class="diary-day"><h3>'+esc(d.label || d.date)+'</h3>'
+      + group('한 일', d.done)
+      + group('할 일', d.todo)
+      + '</div>';
+  }).join('');
 })();
 
 /* ---------- log more ---------- */
